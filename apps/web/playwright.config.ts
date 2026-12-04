@@ -13,9 +13,14 @@ export default defineConfig({
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3000",
     browserName: "chromium",
+    channel: process.env.CHROME_PATH ? undefined : "chromium",
+    actionTimeout: 15_000,
     launchOptions: {
       executablePath: process.env.CHROME_PATH,
-      args: ["--use-fake-device-for-media-stream"],
+      args: [
+        "--use-fake-device-for-media-stream",
+        "--use-fake-ui-for-media-stream",
+      ],
     },
     trace: "off",
     screenshot: "off",
