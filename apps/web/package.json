@@ -31,7 +31,7 @@
     "postcss": "^8.5.0",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.0"
+    "typescript": "^7.0.2"
   },
   "overrides": {
     "dompurify": "^3.4.19"
