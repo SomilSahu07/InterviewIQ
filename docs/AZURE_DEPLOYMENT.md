@@ -1,0 +1,5 @@
+# Azure deployment
+
+Follow the [operator guide and Bicep parameter contract](../infra/azure/README.md). The manual Azure workflow authenticates with GitHub OIDC. Configure a protected GitHub Environment named azure-production, approve its reviewers, restrict its branch and bind the federated identity to its environment subject. Define AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID and AZURE_RESOURCE_GROUP as repository/environment variables. Add a secret named AZURE_PARAMETERS_JSON with an ARM parameters document containing resource identifiers, image references and Key Vault secret URLs.
+
+Use Azure Container Apps revision health and replica logs to diagnose failures. Check the revision's image digest, database connectivity, extension allowlist, identity permissions and Key Vault resolution before retrying. Monitor aggregate errors and readiness probes. Use a new revision to roll back an image only when its database schema is compatible. Restore a backup separately for migration recovery.

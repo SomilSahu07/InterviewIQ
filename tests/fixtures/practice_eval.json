@@ -1,0 +1,22 @@
+{
+  "skills": [
+    {"text":"Built an NLP classifier in Python3 using sklearn.", "gold":["NLP","Python","scikit-learn"]},
+    {"text":"Used postgres and structured query language for reporting.", "gold":["PostgreSQL","SQL"]},
+    {"text":"Deployed K8s workloads on Amazon Web Services.", "gold":["Kubernetes","AWS"]},
+    {"text":"Implemented a JavaScript parser for mathematical expressions.", "gold":["JavaScript"]},
+    {"text":"Wrote C++ and C# bindings for a laboratory instrument.", "gold":["C++","C#"]},
+    {"text":"Led the art club and organized orientation.", "gold":[]},
+    {"text":"Built dashboards using PowerBI and Excel.", "gold":["Power BI","Excel"]},
+    {"text":"Created a REST API using Spring Boot and JDK.", "gold":["REST","Spring","Java"]}
+  ],
+  "matches": [
+    {"resume":"Projects\nBuilt services with Python.", "job":"Required: Python", "gold":"exact"},
+    {"resume":"Projects\nModeled data in Postgres.", "job":"Required: SQL", "gold":"partial"},
+    {"resume":"Projects\nTrained a decision tree with sklearn.", "job":"Required: machine learning", "gold":"partial"},
+    {"resume":"Projects\nBuilt a billing service with Java.", "job":"Required: JavaScript", "gold":"missing"},
+    {"resume":"Projects\nPrepared dashboards in PowerBI.", "job":"Required: Power BI", "gold":"exact"},
+    {"resume":"Projects\nOptimized stored procedures and indexing for a relational database.", "job":"Required: SQL", "gold":"partial"},
+    {"resume":"Projects\nQueried documents using MongoDB.", "job":"Required: C++", "gold":"missing"},
+    {"resume":"Projects\nDeployed a container orchestration cluster with Helm charts.", "job":"Required: Kubernetes", "gold":"partial"}
+  ]
+}

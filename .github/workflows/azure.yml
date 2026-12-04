@@ -1,0 +1,35 @@
+name: Review or deploy Azure infrastructure
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply reviewed changes to the protected environment
+        type: boolean
+        default: false
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    environment: azure-production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Validate and preview
+        env:
+          PARAMS: ${{ secrets.AZURE_PARAMETERS_JSON }}
+          GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          umask 077
+          printf '%s' "$PARAMS" > "$RUNNER_TEMP/params.json"
+          az deployment group what-if -g "$GROUP" -f infra/azure/main.bicep -p @"$RUNNER_TEMP/params.json"
+      - name: Apply approved deployment
+        if: inputs.apply
+        env:
+          GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: az deployment group create -g "$GROUP" -f infra/azure/main.bicep -p @"$RUNNER_TEMP/params.json" --output none

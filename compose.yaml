@@ -1,0 +1,44 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: interviewiq
+      POSTGRES_DB: interviewiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interviewiq -d interviewiq"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: apps/api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://interviewiq:${POSTGRES_PASSWORD}@db/interviewiq
+    volumes:
+      - privatefiles:/app/.data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  web:
+    build:
+      context: apps/web
+      args:
+        API_URL: http://api:8000
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  privatefiles:
+  dbdata:

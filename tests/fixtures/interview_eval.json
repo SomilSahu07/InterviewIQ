@@ -1,0 +1,23 @@
+{
+  "retrieval": [
+    {"query":"How does a moving vector affect an iterator?", "relevant":[10]},
+    {"query":"Combining multiple independent experiments increases false discoveries", "relevant":[52]},
+    {"query":"Page fault handling after a missing memory mapping", "relevant":[27]},
+    {"query":"Use the STAR framework to describe resolving a design disagreement", "relevant":[59]},
+    {"query":"Train a scaler without leakage from the future", "relevant":[37,39]},
+    {"query":"Conditions for safe payment retries with an idempotency key", "relevant":[31]},
+    {"query":"Reachability in a graph with uniform edge costs", "relevant":[20]},
+    {"query":"How to handle many concurrent network requests in Python", "relevant":[4]},
+    {"query":"Blocking a waiting cycle among workers", "relevant":[28]},
+    {"query":"Measure search ranking separately from generated answers", "relevant":[48]}
+  ],
+  "answer_pairs": [
+    {"question_id":1,"stronger":"Both names reference the same list, so a mutation is visible through either name. For example I can copy the outer list first to change it separately.","weaker":"The other variable never changes."},
+    {"question_id":22,"stronger":"I would test a composite index using department then score. Compare the plan and timings before and after because the index can speed reads but adds write cost.","weaker":"Just add more RAM."},
+    {"question_id":31,"stronger":"An idempotent request can be retried because repeating it has the same intended effect. For a payment I would use a unique key to guard a side effect.","weaker":"Always send the request again."},
+    {"question_id":37,"stronger":"Fit the scaler on training examples, then transform validation and test data with the training parameters. Otherwise leakage occurs because evaluation data influenced preprocessing.","weaker":"Normalize the whole dataset first."},
+    {"question_id":41,"stronger":"The composition of two linear functions remains linear. A nonlinear activation enables a curved decision boundary, for example when classes are arranged diagonally.","weaker":"Layers make the output bigger."},
+    {"question_id":57,"stronger":"During a project our team needed a reproducible demo. I wrote a setup checklist and helped a teammate test it. As a result they completed the next setup independently.","weaker":"I am good at teamwork."},
+    {"question_id":54,"stronger":"I noticed a gap while debugging a class project. I practise explaining one failure each week, get feedback from a partner and compare my next example to the earlier one.","weaker":"I want to improve."}
+  ]
+}

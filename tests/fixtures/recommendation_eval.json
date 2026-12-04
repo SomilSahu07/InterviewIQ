@@ -1,0 +1,8 @@
+[
+  {"case":"Required cloud skill missing","history":{"Python":[[85,"Beginner"]]},"requirements":[{"skill":"Docker","importance":"required","status":"missing"}],"coding":{},"relevant":["Docker"]},
+  {"case":"Repeated SQL gaps outweigh a preferred skill","history":{"SQL":[[30,"Beginner"],[32,"Beginner"],[25,"Intermediate"]]},"requirements":[{"skill":"Java","importance":"preferred","status":"missing"}],"coding":{},"relevant":["SQL"]},
+  {"case":"Several unsuccessful algorithm submissions","history":{"OOP":[[79,"Advanced"]]},"requirements":[],"coding":{"Searching":[false,false,false]},"relevant":["Searching"]},
+  {"case":"Weak topic and required skill reinforce each other","history":{"NLP":[[40,"Beginner"],[35,"Intermediate"]]},"requirements":[{"skill":"NLP","importance":"required","status":"partial"},{"skill":"SQL","importance":"required","status":"missing"}],"coding":{},"relevant":["NLP","SQL"]},
+  {"case":"Two competing job gaps","history":{},"requirements":[{"skill":"Java","importance":"preferred","status":"partial"},{"skill":"PostgreSQL","importance":"required","status":"missing"}],"coding":{},"relevant":["PostgreSQL"]},
+  {"case":"Strong interview, improving coding","history":{"Statistics":[[95,"Advanced"]]},"requirements":[],"coding":{"Sorting":[false,true,true]},"relevant":["Sorting"]}
+]

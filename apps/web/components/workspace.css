@@ -1,0 +1,406 @@
+.worklayout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: #f7f7fb;
+  color: #23253b;
+}
+.worklayout aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: white;
+  border-right: 1px solid #e2e2ec;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 17px;
+  z-index: 5;
+}
+.worklayout aside > .iqbrand {
+  padding: 0 9px;
+}
+.worklayout aside > small {
+  margin: 44px 12px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  color: #717387;
+}
+.worklayout aside nav {
+  display: grid;
+  gap: 4px;
+  overflow: auto;
+}
+.worklayout aside nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #56586a;
+  font-weight: 520;
+}
+.worklayout aside nav a[aria-current] {
+  background: #eeecfa;
+  color: #5446aa;
+  font-weight: 650;
+}
+.wsuser {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #eee;
+  padding: 16px 3px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wsuser > div {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eeebf9;
+  color: #6254a9;
+  width: 34px;
+  height: 34px;
+}
+.wsuser small,
+.listrow small,
+.qrow small {
+  display: block;
+  color: #687086;
+  font-size: 12px;
+  font-weight: 450;
+}
+.wsuser button {
+  margin-left: auto;
+}
+.worklayout main {
+  min-width: 0;
+}
+.worklayout main > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-bottom: 1px solid #e1e1eb;
+  padding: 15px clamp(16px, 3vw, 48px);
+  min-height: 58px;
+}
+.worklayout main > header > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #636477;
+}
+.worklayout main > header > svg {
+  margin-left: auto;
+}
+.worklayout main > header button,
+.mobileclose {
+  display: none;
+}
+.wsbody {
+  max-width: 1330px;
+  padding: 30px clamp(16px, 3vw, 48px);
+  margin: auto;
+}
+.wsbody > h1 {
+  font-size: clamp(29px, 3vw, 44px);
+  letter-spacing: -0.055em;
+  font-weight: 640;
+  margin: 0 0 22px;
+}
+.wstage {
+  background: #2b2953;
+  border-radius: 16px;
+  color: #fff;
+  padding: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  gap: 20px;
+}
+.wstageheading {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  font-weight: 600;
+  color: #d3cffa;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wstage h2 {
+  font-size: clamp(22px, 2.4vw, 35px);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  margin: 11px 0 4px;
+}
+.wstage p {
+  color: #dad9e9;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.wsprimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: #f5f3ff;
+  color: #3e366b;
+  font-size: 13px;
+  font-weight: 650;
+}
+.rings {
+  flex: none;
+  margin: 0 5%;
+  width: 82px;
+  height: 82px;
+  border: 1px solid #aaa2d6;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 17px #ffffff0c,
+    0 0 0 34px #ffffff09,
+    0 0 0 51px #ffffff06;
+  display: grid;
+  place-items: center;
+  color: #d7d2ff;
+}
+.indicators,
+.wscolumns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.indicator,
+.wsbox {
+  padding: 20px;
+  border: 1px solid #dfdfeb;
+  background: #fff;
+  border-radius: 12px;
+  min-width: 0;
+}
+.indicator span,
+.method,
+.emptyhint {
+  font-size: 13px;
+  color: #626579;
+}
+.indicator b {
+  display: block;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  margin-top: 9px;
+  font-weight: 630;
+}
+.wscolumns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wsbox h2,
+.wslink,
+.wsactions,
+.scorerow,
+.listrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wsbox h2 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+  font-weight: 630;
+  margin: 0 0 18px;
+}
+.wsbox h2 svg {
+  width: 18px;
+  color: #6456ac;
+}
+.wsbody > .wsbox {
+  margin-bottom: 15px;
+}
+.scorechart {
+  width: 100%;
+  fill: #666c80;
+}
+.wsbox details {
+  font-size: 13px;
+}
+.scorerow,
+.listrow {
+  justify-content: space-between;
+  border-top: 1px solid #eeeef3;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.scorerow span {
+  flex: 1;
+}
+.scorerow progress {
+  max-width: 30%;
+  height: 6px;
+  accent-color: #7167b8;
+}
+.scorerow b {
+  text-align: right;
+  width: 38px;
+}
+.wslink {
+  font-size: 13px;
+  color: #55469a;
+  font-weight: 600;
+  margin: 12px 0 0;
+}
+.wsactions {
+  flex-wrap: wrap;
+}
+.wsactions button,
+.wsform button,
+.listrow button {
+  border: 1px solid #d9d8e6;
+  border-radius: 7px;
+  padding: 6px 12px;
+  background: #faf9fd;
+  font-size: 13px;
+}
+.wsactions [aria-pressed="true"],
+.wsform button {
+  background: #50479e;
+  color: white;
+}
+.wsfield,
+.wsform,
+.wsform label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.wsform {
+  gap: 14px;
+  max-width: 500px;
+}
+.wsform input,
+.wsfield input {
+  border: 1px solid #c9cad6;
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.wsform button {
+  justify-self: start;
+}
+.dangerlink {
+  color: #9d3547;
+  font-size: 13px;
+  margin-top: 22px;
+}
+.qrow,
+.taskrow {
+  border-top: 1px solid #e7e7f0;
+  padding: 14px 0;
+}
+.taskrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.taskrow input {
+  margin-top: 5px;
+}
+.taskrow h3 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.taskrow small {
+  font-size: 11px;
+  color: #68617d;
+}
+.taskrow p,
+.qrow p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.wsinfo,
+.method {
+  padding: 12px;
+  background: #eeedf6;
+  border-radius: 8px;
+  color: #545269;
+  font-size: 13px;
+}
+.qrow summary {
+  font-size: 15px;
+  font-weight: 600;
+}
+.qrow small {
+  margin: 4px 0;
+}
+.method {
+  background: none;
+}
+.wsbox .emptyhint {
+  line-height: 1.65;
+}
+.wsform label,
+.wsfield {
+  font-weight: 550;
+}
+@media (max-width: 900px) {
+  .worklayout {
+    grid-template-columns: 195px minmax(0, 1fr);
+  }
+  .worklayout aside {
+    padding: 18px 10px;
+  }
+  .indicators {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .wscolumns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .worklayout {
+    display: block;
+  }
+  .worklayout aside {
+    display: none;
+  }
+  .worklayout aside.open {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(85vw, 290px);
+    box-shadow: 0 0 0 100vw #12152866;
+  }
+  .worklayout main > header button,
+  .mobileclose {
+    display: block;
+  }
+  .mobileclose {
+    position: absolute;
+    right: 12px;
+    top: 24px;
+  }
+  .rings {
+    display: none;
+  }
+  .wsbody {
+    padding-top: 22px;
+  }
+  .indicator {
+    padding: 14px;
+  }
+  .wstage {
+    padding: 20px;
+  }
+  .wscolumns,
+  .indicators {
+    gap: 9px;
+  }
+}
