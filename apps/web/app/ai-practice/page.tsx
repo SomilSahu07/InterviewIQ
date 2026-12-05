@@ -1,44 +1,188 @@
 "use client";
 import Link from "next/link";
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
+import ChoiceQuestion from "../../components/ChoiceQuestion";
 import styles from "../practice/python-grid/practice.module.css";
 
+type Question = {
+  id: string;
+  topic: string;
+  difficulty: string;
+  prompt: string;
+  code: string;
+  choices: string[];
+  correct: number;
+  explanation: string;
+};
+type Reply = { provider: string; feedback: string; followup?: Question };
 const endpoint = "/api/v1/practice/python-grid";
-const tools = {hint:"Get a hint",feedback:"Review my answer",followup:"Ask a follow-up"};
-type Tool = keyof typeof tools;
-type Exercise = {title:string; prompt:string; code:string; reference:string};
 export default function Coach() {
-  const [topic,setTopic]=useState("python");
-  const [tool,setTool]=useState<Tool>("feedback");
-  const [exercise,setExercise]=useState<Exercise>();
-  const [answer,setAnswer]=useState("");
-  const [consent,setConsent]=useState(false);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState("");
-  const [result,setResult]=useState<{provider:string;feedback:string}>();
-  useEffect(()=>{if(new URLSearchParams(window.location.search).get("tool")==="hint")setTool("hint");},[]);
-  useEffect(()=>{
-    const ctrl=new AbortController();
-    fetch(endpoint+"?topic="+topic,{signal:ctrl.signal}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(setExercise).catch(()=>{if(!ctrl.signal.aborted)setError("Refresh to load the exercise.");});
-    return ()=>ctrl.abort();
-  },[topic]);
-  async function run(){
-    setBusy(true);setError("");setResult(undefined);
-    try{
-      const r=await fetch(endpoint+"/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic,action:tool,answer:tool==="feedback"?answer:"",consent,adult_in_india:consent})});
-      const data=await r.json();
-      if(!r.ok)throw Error(typeof data.detail==="string"?data.detail:"Unable to complete the request.");
-      setResult(data);
-    }catch(e){setError(e instanceof Error?e.message:"Please try again.");}finally{setBusy(false);}
+  const [bank, setBank] = useState<Question[]>([]),
+    [topic, setTopic] = useState("Python"),
+    [round, setRound] = useState(0),
+    [index, setIndex] = useState(0);
+  const [picks, setPicks] = useState<Record<string, number>>({}),
+    [reply, setReply] = useState<Reply>(),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(endpoint, { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then((d) => setBank(d.questions))
+      .catch(() => {
+        if (!ctrl.signal.aborted)
+          setError("The quiz could not load. Refresh to retry.");
+      });
+    return () => ctrl.abort();
+  }, []);
+  const questions = bank.filter((q) => q.topic === topic),
+    q = questions[index],
+    score = questions.filter((item) => picks[item.id] === item.correct).length;
+  const reset = () => {
+    setRound((r) => r + 1);
+    setIndex(0);
+    setPicks({});
+    setReply(undefined);
+    setError("");
+  };
+  async function ask(action: "hint" | "feedback" | "followup") {
+    setBusy(true);
+    setError("");
+    setReply(undefined);
+    try {
+      const r = await fetch(endpoint + "/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question_id: q.id,
+          action,
+          choice: picks[q.id],
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok)
+        throw Error(typeof d.detail === "string" ? d.detail : "Please retry.");
+      setReply(d);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Please retry.");
+    } finally {
+      setBusy(false);
+    }
   }
-  return <main className={styles.page}><nav><Link href="/">← InterviewIQ</Link></nav>
-  <h1>AI interview coach</h1><label>Practice topic<select disabled={busy} value={topic} onChange={e=>{setTopic(e.target.value);setAnswer("");setResult(undefined);setExercise(undefined);setError("");}}><option value="python">Python</option><option value="sql">SQL</option><option value="systems">Operating systems</option></select></label>
-  {exercise && <article><h2>{exercise.title}</h2><p>{exercise.prompt}</p>{exercise.code && <pre>{exercise.code}</pre>}
-  <details><summary>See the reference answer</summary><p>{exercise.reference}</p></details>
-  <fieldset disabled={busy}><legend>How can Gemini help?</legend>{(Object.keys(tools) as Tool[]).map(k=><label key={k}><span><input type="radio" checked={tool===k} onChange={()=>{setTool(k);setResult(undefined);setError("");}}/> {tools[k]}</span></label>)}</fieldset>
-  <form onSubmit={e=>{e.preventDefault();void run();}}>
-  {tool==="feedback" && <label>Your practice answer<textarea required minLength={3} maxLength={1500} rows={4} value={answer} disabled={busy} onChange={e=>setAnswer(e.target.value)}/></label>}
-  <label><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/> I am 18 or older, currently in India, and agree to send this exercise and any submitted answer to Google Gemini. I will use fictional examples. Google may review submissions.</label>
-  <button disabled={busy}>{busy?"Asking Gemini…":tools[tool]}</button></form></article>}
-  {error && <p role="alert">{error}</p>}{result && <section aria-live="polite"><h2>{result.provider}</h2><p className={styles.feedback}>{result.feedback}</p></section>}</main>;
+  return (
+    <main className={styles.page}>
+      <nav>
+        <Link href="/">← InterviewIQ</Link>
+      </nav>
+      <h1>AI interview coach</h1>
+      <p>Pick an answer, check your reasoning, and build your score.</p>
+      {bank.length > 0 && (
+        <label>
+          Practice topic
+          <select
+            value={topic}
+            disabled={busy}
+            onChange={(e) => {
+              setTopic(e.target.value);
+              reset();
+            }}
+          >
+            {Array.from(new Set(bank.map((x) => x.topic))).map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {q && (
+        <article key={round + "-" + q.id}>
+          <p className={styles.topic}>
+            Question {index + 1} of {questions.length} · {q.difficulty} · Score{" "}
+            {score}/{questions.length}
+          </p>
+          <progress
+            value={Object.keys(picks).length}
+            max={questions.length}
+            aria-label="Quiz progress"
+          />
+          <h2>{q.prompt}</h2>
+          {q.code && <pre>{q.code}</pre>}
+          <ChoiceQuestion
+            options={q.choices}
+            correct={q.correct}
+            explanation={q.explanation}
+            onGrade={(i) => {
+              setPicks((prev) => ({ ...prev, [q.id]: i }));
+              setReply(undefined);
+            }}
+          />
+          <div className={styles.tools}>
+            {picks[q.id] === undefined ? (
+              <button disabled={busy} onClick={() => ask("hint")}>
+                Get a Gemini hint
+              </button>
+            ) : (
+              <>
+                <button disabled={busy} onClick={() => ask("feedback")}>
+                  Explain my choice
+                </button>
+                <button disabled={busy} onClick={() => ask("followup")}>
+                  Try a follow-up MCQ
+                </button>
+              </>
+            )}
+          </div>
+          <small>
+            Gemini tools use the practice question and selected option.
+          </small>
+          {busy && <p role="status">Asking Gemini…</p>}
+          {reply && (
+            <section aria-live="polite">
+              <strong>{reply.provider}</strong>
+              <p>{reply.feedback}</p>
+              {reply.followup && (
+                <>
+                  <h2>{reply.followup.prompt}</h2>
+                  <ChoiceQuestion
+                    options={reply.followup.choices}
+                    correct={reply.followup.correct}
+                    explanation={reply.followup.explanation}
+                  />
+                </>
+              )}
+            </section>
+          )}
+          {picks[q.id] !== undefined && (
+            <div>
+              {index + 1 === questions.length ? (
+                <>
+                  <h2>
+                    Round complete · {score}/{questions.length}
+                  </h2>
+                  <button disabled={busy} onClick={reset}>
+                    Play again
+                  </button>
+                </>
+              ) : (
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setIndex(index + 1);
+                    setReply(undefined);
+                    setError("");
+                  }}
+                >
+                  Next question →
+                </button>
+              )}
+            </div>
+          )}
+        </article>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </main>
+  );
 }

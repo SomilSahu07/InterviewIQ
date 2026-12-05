@@ -6,6 +6,7 @@ import time
 from urllib.parse import urlsplit
 
 import httpx
+from mcq import choices
 from pydantic import BaseModel
 
 
@@ -121,11 +122,50 @@ def runner_url():
     return url
 
 
+CODE_DISTRACTORS = {
+    "balance-point": [
+        "Compare the number of elements on each side of each index.",
+        "Include the current value in both the prefix total and the target half-sum.",
+    ],
+    "first-signal": [
+        "Return the smallest character whose frequency is one.",
+        "Return the first character that differs from its next neighbor.",
+    ],
+    "capacity-slot": [
+        "Return as soon as any room at least as large as the group is found.",
+        "Find the last room with capacity at most the group size.",
+    ],
+    "priority-board": [
+        "Sort by ascending priority, then ascending name.",
+        "Sort by descending priority, then descending name.",
+    ],
+    "chain-walk": [
+        "Count steps until reaching -1, even when a node repeats.",
+        "Count every node in the input regardless of reachability.",
+    ],
+    "fold-depth": [
+        "Round halves upward until the value reaches one.",
+        "Count the starting value as a replacement.",
+    ],
+    "revision-streak": [
+        "Always take the largest remaining task and discard its neighbors.",
+        "Sum every positive value and subtract only the smallest one.",
+    ],
+}
+
+
 def catalog(q="", difficulty=""):
     return [
         {
             **{k: v for k, v in p.items() if k != "cases"},
             "languages": list(LANGUAGES),
+            "choices": choices(
+                {
+                    "prompt": p["statement"],
+                    "reference": p["solution"],
+                    "distractors": CODE_DISTRACTORS[p["id"]],
+                }
+            ),
             "execution_available": bool(runner_url()),
         }
         for p in PROBLEMS.values()

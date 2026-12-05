@@ -25,7 +25,7 @@ def main():
     row = rows[args.question_id - 1]
     prompt = (
         "Draft one new interview practice question inspired by the public example below. "
-        "Include a model answer and three scoring criteria. Use plain text and fictional "
+        "Give three plausible choices with exactly one correct option. Label the correct option and explain why. Use fictional "
         "examples. The material will be reviewed before publication.\n" + json.dumps(row)
     )
     request = Request(

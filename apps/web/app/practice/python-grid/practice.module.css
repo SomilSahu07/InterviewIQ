@@ -8,3 +8,4 @@
 .page button{justify-self:start;background:#503d90;color:white;border-radius:8px;border:0;padding:.7rem 1rem;cursor:pointer}.page button:disabled{opacity:.6}
 .feedback{white-space:pre-wrap}.page ul{padding-left:1.4rem;list-style:disc}
 .page fieldset{border:1px solid #dad7e6;border-radius:10px;margin:1.4rem 0;padding:1rem}.page legend,.page h2{font-weight:700}.page select{font:inherit;padding:.5rem;border:1px solid #807991;border-radius:6px}.page h2{font-size:1.45rem;margin-top:1.2rem}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .2rem}.page article>div:last-child{margin-top:1rem}.page progress{width:100%;accent-color:#503d90}

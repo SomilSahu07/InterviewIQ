@@ -17,4 +17,4 @@ The App Service variant runs the Next.js standalone server on port 8000 and Fast
 
 ## Public AI practice
 
-Set GEMINI_API_KEY on the API host. The homepage links to /ai-practice, where guests can request hints, feedback, or follow-up questions for Python, SQL, and operating systems. Live requests require confirmation of adult eligibility in India and consent. Reviewed exercises and reference answers are publicly readable. The manual draft workflow uses the separately stored GitHub secret.
+Set GEMINI_API_KEY on the API host. The homepage links to /ai-practice. Visitors can check multiple-choice answers locally or explicitly request a Gemini hint, explanation, or follow-up quiz. The API accepts a question ID and an option index and builds the provider payload from the public question bank. The manual draft workflow uses the separately stored GitHub secret.

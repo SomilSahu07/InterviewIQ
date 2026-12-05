@@ -8,6 +8,7 @@ from bank import LEVELS, ROLES
 from core import Base, User, current_user, db, now, pdf_report
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from interview_evaluation import evaluate, speech_metrics
+from mcq import choices
 from openai import OpenAIError
 from provider import StructuredProvider
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -57,7 +58,7 @@ class InterviewConfig(BaseModel):
     duration: int = Field(default=20, ge=1, le=120)
     source: Literal["Question bank", "Resume", "Job description", "Combined"] = "Question bank"
     allow_ai: bool = False
-    mode: Literal["Text", "Voice"] = "Text"
+    mode: Literal["Text", "Voice", "MCQ"] = "Text"
     category: str | None = Field(default=None, max_length=80)
     question_ids: list[Annotated[str, Field(pattern=r"^[1-9][0-9]{0,9}$")]] | None = Field(
         default=None, max_length=200
@@ -180,7 +181,12 @@ def output(s):
         "deadline": (s.created_at + timedelta(minutes=s.config["duration"])).isoformat() + "Z",
         "completed_at": s.completed_at.isoformat() + "Z" if s.completed_at else None,
         "score": s.score,
-        "current": public_question(s.current) if s.current else None,
+        "current": (
+            public_question(s.current)
+            | ({"choices": choices(s.current)} if s.config["mode"] == "MCQ" else {})
+        )
+        if s.current
+        else None,
         "history": s.history,
     }
 
@@ -202,6 +208,7 @@ def choose_question(session, s):
     # At most one clarification per base question, followed by exploration.
     if (
         previous
+        and cfg["mode"] != "MCQ"
         and cfg["question_ids"] is None
         and previous["evaluation"]["score"] < 50
         and gap
@@ -240,6 +247,13 @@ def choose_question(session, s):
         elif rubric == "HR":
             prompt = f"How does “{evidence}” relate to your preparation for this role? Give a specific example and a learning goal."
             concepts = ["example", "goal", "role"]
+        reference = "Connect your own design decision to the cited evidence. Explain one alternative, how you evaluated the choice and a limitation."
+        if cfg["mode"] == "MCQ":
+            prompt = f"Which approach best supports an interview answer about “{evidence}”?"
+            if rubric == "HR":
+                reference = "Connect one specific responsibility from this example to the role and identify the skill you still need to develop."
+            elif rubric == "Behavioral":
+                reference = "Describe the situation, distinguish your own action from the team's work, and identify a result supported by the example."
         return {
             "id": f"source-{idx}",
             "prompt": prompt,
@@ -247,7 +261,7 @@ def choose_question(session, s):
             "rubric": rubric,
             "concepts": concepts,
             "difficulty": difficulty,
-            "reference": "Connect your own design decision to the cited evidence. Explain one alternative, how you evaluated the choice and a limitation.",
+            "reference": reference,
             "reason": "Grounded in your " + c["kind"].lower() + ".",
             "source_evidence": evidence,
             "source_ids": [],
@@ -402,7 +416,10 @@ def questions(
         ranked, _ = rank_questions(session, q[:1000], rows, allow_semantic=False)
         mapping = {r.id: r for r in rows}
         rows = [mapping[i] for i in ranked]
-    return [question_dict(r) for r in rows[offset : offset + limit]]
+    return [
+        question_dict(r) | {"choices": choices(question_dict(r))}
+        for r in rows[offset : offset + limit]
+    ]
 
 
 @router.get("/interviews", response_model=list[InterviewView])
@@ -457,7 +474,31 @@ def answer(
     asked_at = (
         datetime.fromisoformat(q["asked_at"].rstrip("Z")) if q.get("asked_at") else s.created_at
     )
-    result = evaluate(q, body.answer, s.history, allow_ai=s.config.get("allow_ai", False))
+    if s.config["mode"] == "MCQ":
+        if body.answer not in choices(q):
+            raise HTTPException(422, "Choose one of the listed answers.")
+        correct = body.answer == q["reference"]
+        score = 100 if correct else 0
+        result = {
+            "score": score,
+            "weights": {"accuracy": 100},
+            "dimensions": {"accuracy": score},
+            "strengths": ["Correct selection."] if correct else [],
+            "weaknesses": [] if correct else ["Review the reference explanation."],
+            "suggestions": [],
+            "missing_concepts": [] if correct else q["concepts"],
+            "model_answer": q["reference"],
+            "evidence": [body.answer],
+            "confidence": "high",
+            "provider": "Multiple choice",
+            "limitation": None,
+            "model": "answer key",
+            "rubric_version": "mcq-1",
+            "prompt_version": "mcq-1",
+            "evaluated_at": submitted_at.isoformat(),
+        }
+    else:
+        result = evaluate(q, body.answer, s.history, allow_ai=s.config.get("allow_ai", False))
     speech = (
         speech_metrics(body.answer, body.duration_seconds)
         if body.duration_seconds and s.config["mode"] == "Voice"

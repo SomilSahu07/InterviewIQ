@@ -108,7 +108,7 @@ def test_roles_assignments_and_roadmap(platform):
             f"/api/interviews/{iid}/answers",
             json={
                 "question_id": interview["current"]["id"],
-                "answer": "I need more practice with this.",
+                "answer": interview["current"]["choices"][0],
             },
         )
         assert reply.status_code == 200, reply.text
@@ -224,45 +224,59 @@ def test_postgresql_hybrid_retrieval(platform, monkeypatch):
         s.rollback()
 
 
-def test_public_gemini_tools_consent_and_fallback(platform, monkeypatch):
+def test_public_mcq_bank_and_gemini(platform, monkeypatch):
+    import json
+
     import gemini_practice as practice
     import httpx
 
     client, _, _ = platform
     path = "/api/v1/practice/python-grid"
-    assert client.get(path).json()["criteria"]
-    body = dict(answer="All rows share one list.", adult_in_india=True, consent=True)
-    monkeypatch.setenv("GEMINI_API_KEY", "test-placeholder")
-    for field in ("adult_in_india", "consent"):
-        assert client.post(path + "/feedback", json={**body, field: False}).status_code == 403
+    bank = client.get(path).json()["questions"]
+    assert len(bank) == 77 and len({row["topic"] for row in bank}) == 15
+    assert all(len(set(row["choices"])) == 3 and row["correct"] in range(3) for row in bank)
+    payload = {"question_id": "grid", "action": "feedback", "choice": 0}
+    assert client.post(path + "/feedback", json={**payload, "choice": 3}).status_code == 422
+    assert (
+        client.post(path + "/feedback", json={**payload, "answer": "private text"}).status_code
+        == 422
+    )
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert client.post(path + "/feedback", json=payload).json()["provider"] == "Practice guide"
 
     def provider(url, *, headers, json, timeout):
-        payload = str(json)
-        assert "exercise" in payload and "invitation" not in payload
         return httpx.Response(
             200,
             request=httpx.Request("POST", url),
             json={
-                "candidates": [
-                    {
-                        "finishReason": "STOP",
-                        "content": {"parts": [{"text": "Explain why each row changes."}]},
-                    }
-                ]
+                "candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": reply}]}}]
             },
         )
 
+    monkeypatch.setenv("GEMINI_API_KEY", "placeholder")
     monkeypatch.setattr(practice.httpx, "post", provider)
-    assert client.post(path + "/feedback", json=body).json()["provider"] == "Google Gemini"
-    for topic in ("python", "sql", "systems"):
-        assert client.get(path, params={"topic": topic}).json()["prompt"]
-        for action in ("hint", "followup"):
-            assert (
-                client.post(
-                    path + "/feedback",
-                    json={**body, "action": action, "topic": topic, "answer": ""},
-                ).json()["provider"]
-                == "Google Gemini"
-            )
-    monkeypatch.delenv("GEMINI_API_KEY")
-    assert client.post(path + "/feedback", json=body).json()["provider"] == "Local self-review"
+    reply = "Review the shared reference."
+    assert client.post(path + "/feedback", json=payload).json()["provider"] == "Google Gemini"
+    reply = json.dumps(
+        {
+            "prompt": "Which expression makes separate rows?",
+            "choices": ["A", "B", "C"],
+            "correct": 2,
+            "explanation": "Only C builds a new list each time.",
+        }
+    )
+    assert (
+        client.post(path + "/feedback", json={**payload, "action": "followup"}).json()["followup"][
+            "correct"
+        ]
+        == 2
+    )
+    reply = "invalid"
+    assert (
+        len(
+            client.post(path + "/feedback", json={**payload, "action": "followup"}).json()[
+                "followup"
+            ]["choices"]
+        )
+        == 3
+    )

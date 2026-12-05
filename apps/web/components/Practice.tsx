@@ -1,5 +1,6 @@
 "use client";
 
+import ChoiceQuestion from "./ChoiceQuestion";
 import {
   useEffect,
   useRef,
@@ -67,6 +68,7 @@ type Problem = {
   languages: string[];
   execution_available: boolean;
   solution: string;
+  choices: string[];
 };
 type Submission = {
   id: number;
@@ -314,6 +316,20 @@ function Resumes() {
               <div key={i} className={css.evidence}>
                 <strong>{q.question}</strong>
                 <p>{q.source}</p>
+                <ChoiceQuestion
+                  legend="Which interview response best supports this claim?"
+                  options={Array.from(
+                    { length: 3 },
+                    (_, j) =>
+                      [
+                        "Describe your contribution, the trade-off you considered and evidence of the outcome.",
+                        "Claim the whole team’s result without identifying your contribution.",
+                        "List unrelated tools instead of giving evidence for this example.",
+                      ][(j + i) % 3],
+                  )}
+                  correct={(3 - (i % 3)) % 3}
+                  explanation="Connect the cited evidence to a specific decision and an outcome you can support."
+                />
               </div>
             ))}
           </details>
@@ -575,6 +591,12 @@ function Solve({ p, add }: { p: Problem; add: (row: Submission) => void }) {
   return (
     <Card title={p.title}>
       <p>{p.statement}</p>
+      <ChoiceQuestion
+        legend="Which solution meets the requirements?"
+        options={p.choices}
+        correct={p.choices.indexOf(p.solution)}
+        explanation={p.solution}
+      />
       <p className={css.meta}>{p.constraints}</p>
       {p.samples.map((s, i) => (
         <div key={i} className={css.samples}>

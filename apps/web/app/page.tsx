@@ -68,7 +68,7 @@ export default function Landing() {
             <em>prepared.</em>
           </h1>
           <p className="lead">
-            Practice Python, SQL, or operating systems. Ask Gemini for a hint, get feedback on your answer, or try a follow-up question.
+            Quiz yourself on Python, SQL, and 13 more topics. Pick an option, check your score, or ask Gemini to explain the answer.
           </p>
           <div className="herobuttons">
             <Link href="/ai-practice" className="indigobtn">
@@ -108,8 +108,9 @@ export default function Landing() {
               TECHNICAL INTERVIEW
             </div>
             <h2>
-              How would you design a reliable API for a growing application?
+              After grid = [[0] * 3] * 3, how many distinct inner lists exist?
             </h2>
+            <Link href="/ai-practice" className="signin">Practice the grid MCQ <ArrowRight size={15} /></Link>
             <div className="qfoot">
               <span>System design</span>
               <span>Intermediate</span>

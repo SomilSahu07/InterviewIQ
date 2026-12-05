@@ -203,31 +203,17 @@ test("mobile landing and registration fit a narrow viewport", async ({
 
 async function practiceInterview(page: Page) {
   await page.goto(workspace("interviews"));
-  await page.getByLabel("Interview type").selectOption("Resume-Based");
+  await page.getByLabel("Interview type").selectOption("Technical");
   await page.getByLabel("Starting difficulty").selectOption("Intermediate");
   await page.getByLabel("Number of questions").fill("2");
   await page.getByRole("button", { name: "Start interview" }).click();
   await expect(page.getByText("Question 1 of 2")).toBeVisible();
-  await page
-    .getByRole("textbox", { name: "Your answer", exact: true })
-    .fill("I am unsure.");
+  await page.getByRole("radio").first().check();
   await page.reload();
-  await expect(
-    page.getByRole("textbox", { name: "Your answer", exact: true }),
-  ).toHaveValue("I am unsure.");
+  await expect(page.getByRole("radio").first()).toBeChecked();
   await page.getByRole("button", { name: "Submit answer" }).click();
   await expect(page.getByText("Question 2 of 2")).toBeVisible();
-  await page.reload();
-  await expect(
-    page.getByRole("heading", { name: /You mentioned .*I am unsure/i }),
-  ).toBeVisible();
-  await expect(page.getByText("Rubric breakdown")).toBeVisible();
-  await expect(page.getByText(/DEMO · local rubric/)).toBeVisible();
-  await page
-    .getByRole("textbox", { name: "Your answer", exact: true })
-    .fill(
-      "I measured lookup time before and after a design change. One limitation was the size of the test set.",
-    );
+  await page.getByRole("radio").nth(1).check();
   await page.getByRole("button", { name: "Submit answer" }).click();
   await expect(
     page.getByRole("heading", { name: "Interview completed" }),
@@ -255,10 +241,13 @@ test("recording uses a synthetic microphone and offers text when transcription i
   expect(response.status()).toBe(201);
   try {
     await page.context().grantPermissions(["microphone"]);
-    await page.goto(workspace("interviews"));
-    await page.getByLabel("Answer mode").selectOption("Voice");
-    await page.getByLabel("Number of questions").fill("1");
-    await page.getByRole("button", { name: "Start interview" }).click();
+    const legacy = await page.request.post(api + "/interviews", {
+      data: { mode: "Voice", count: 1 },
+    });
+    expect(legacy.status()).toBe(201);
+    await page.goto(
+      workspace("interviews") + "&id=" + (await legacy.json()).id,
+    );
     await page.getByRole("button", { name: "Record answer" }).click();
     await page.getByRole("button", { name: /Stop recording · [1-9]/ }).click();
     await expect(page.locator("audio")).toBeVisible();

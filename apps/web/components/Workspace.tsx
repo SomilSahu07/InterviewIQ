@@ -1,4 +1,5 @@
 "use client";
+import ChoiceQuestion from "./ChoiceQuestion";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -374,6 +375,7 @@ function Questions() {
         difficulty: string;
         reference: string;
         concepts: string[];
+        choices: string[];
       }[]
     >([]),
     [error, setError] = useState("");
@@ -407,7 +409,11 @@ function Questions() {
             </small>
             {r.prompt}
           </summary>
-          <p>{r.reference}</p>
+          <ChoiceQuestion
+            options={r.choices}
+            correct={r.choices.indexOf(r.reference)}
+            explanation={r.reference}
+          />
           <small>{r.concepts.join(" · ")}</small>
         </details>
       ))}

@@ -302,6 +302,7 @@ def start(aid: int, user=Depends(current_user), s: Session = Depends(db)):
     # Bind the assignment to the interview in one database transaction.
     kind = {"hr": "HR", "behavioral": "Behavioral"}.get(a.category.lower(), "Technical")
     config = InterviewConfig(
+        mode="MCQ",
         role="Software Engineer",
         type=kind,
         category=a.category,

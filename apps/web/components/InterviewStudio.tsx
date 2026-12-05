@@ -17,6 +17,7 @@ import "./interview.css";
 interface Question {
   id: string;
   prompt: string;
+  choices?: string[];
   category: string;
   difficulty: string;
   source_ids?: string[];
@@ -165,7 +166,7 @@ function Setup() {
                 : ["Question bank", "Resume", "Job description", "Combined"]
             }
           />
-          <Options name="mode" label="Answer mode" items={["Text", "Voice"]} />
+          <input type="hidden" name="mode" value="MCQ" />
           <label>
             Number of questions
             <input
@@ -196,11 +197,9 @@ function Setup() {
         <label className="iv-consent">
           <input type="checkbox" name="allow_ai" />
           <span>
-            Use OpenAI for questions and feedback
+            Use OpenAI for question variations
             <small>
-              This sends relevant evidence and answers to OpenAI when
-              configured. The local DEMO checks reference terms and structure.
-              Its scores need human review.
+              When configured, OpenAI can rephrase questions using the selected evidence. Each answer is graded against the answer key.
             </small>
           </span>
         </label>
@@ -480,19 +479,36 @@ function Live({
               }}
             />
           )}
-          <label>
-            Your answer
-            <textarea
-              rows={6}
-              required
-              maxLength={12000}
-              value={answer}
-              onChange={(event) => {
-                changeAnswer(event.target.value);
-                if (!event.target.value.trim()) setDuration(undefined);
-              }}
-            />
-          </label>
+          {question.choices ? (
+            <fieldset>
+              <legend>Choose the best answer</legend>
+              {question.choices.map((option) => (
+                <label className="iv-consent" key={option}>
+                  <input
+                    type="radio"
+                    name="choice"
+                    checked={answer === option}
+                    onChange={() => changeAnswer(option)}
+                  />
+                  <span>{option}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : (
+            <label>
+              Your answer
+              <textarea
+                rows={6}
+                required
+                maxLength={12000}
+                value={answer}
+                onChange={(event) => {
+                  changeAnswer(event.target.value);
+                  if (!event.target.value.trim()) setDuration(undefined);
+                }}
+              />
+            </label>
+          )}
           {duration !== undefined && (
             <small>
               Speech estimates will use this transcript and{" "}
