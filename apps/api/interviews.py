@@ -26,6 +26,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 from views import InterviewView
+from workspace_coaching import interview_tip
 
 router = APIRouter(prefix="", tags=["Interview practice"])
 
@@ -491,6 +492,7 @@ def answer(
             "evidence": [body.answer],
             "confidence": "high",
             "provider": "Multiple choice",
+            "gemini_tip": interview_tip(q, correct, body.answer),
             "limitation": None,
             "model": "answer key",
             "rubric_version": "mcq-1",

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  AudioLines,
   BookOpen,
   BriefcaseBusiness,
   CalendarDays,
@@ -22,6 +21,7 @@ import {
   Mic,
   Settings2,
   ShieldCheck,
+  Sparkles,
   UserRound,
   X,
 } from "lucide-react";
@@ -119,7 +119,65 @@ function Box({
     </section>
   );
 }
-function Overview({ data, user }: { data: Dashboard; user: User }) {
+function PracticeTools() {
+  return (
+    <section className="wstools" aria-label="Practice tools">
+      <div className="wstage">
+        <div>
+          <div className="wstageheading">
+            <Sparkles size={18} /> GEMINI PRACTICE
+          </div>
+          <h2>AI interview coach</h2>
+          <p>
+            Practice 77 multiple-choice questions across 15 topics. Get a hint,
+            an explanation, or a follow-up quiz.
+          </p>
+          <Link className="wsprimary" href="/ai-practice">
+            Start a quiz <ArrowRight size={16} />
+          </Link>
+        </div>
+      </div>
+      <div className="wsshortcuts">
+        {(
+          [
+            [
+              "interviews",
+              "Mock interviews",
+              "Take a timed round and review your answers with Gemini.",
+              Mic,
+            ],
+            [
+              "resumes",
+              "Resume analysis",
+              "Check your evidence and get a suggested edit.",
+              FileText,
+            ],
+            [
+              "jobs",
+              "Job matching",
+              "Compare requirements and turn skill gaps into practice tasks.",
+              BriefcaseBusiness,
+            ],
+            [
+              "coding",
+              "Coding practice",
+              "Choose an approach, then try it in the editor.",
+              Code2,
+            ],
+          ] as const
+        ).map(([key, title, description, Icon]) => (
+          <Link className="wsbox" href={href(key)} key={key}>
+            <Icon size={21} />
+            <h2>{title}</h2>
+            <p>{description}</p>
+            <ArrowRight size={16} />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+function Overview({ data }: { data: Dashboard }) {
   const router = useRouter(),
     [error, setError] = useState("");
   async function start(a: Assignment) {
@@ -132,28 +190,6 @@ function Overview({ data, user }: { data: Dashboard; user: User }) {
   }
   return (
     <>
-      <div className="wstage">
-        <div>
-          <div className="wstageheading">
-            <AudioLines size={18} /> INTERVIEW STUDIO
-          </div>
-          <h2>
-            {data.completed_interviews
-              ? "Keep your practice going."
-              : "Ready for your first round?"}
-          </h2>
-          <p>
-            Rehearse for {user.target_role || "your target role"} with questions
-            that adapt to your answers.
-          </p>
-          <Link className="wsprimary" href={href("interviews")}>
-            Open interview studio <ArrowRight size={16} />
-          </Link>
-        </div>
-        <div className="rings" aria-hidden="true">
-          <Mic size={44} />
-        </div>
-      </div>
       {Boolean(data.assessment_sources?.length) && (
         <p className="method">
           Interview feedback sources · {data.assessment_sources.join(" / ")}
@@ -513,7 +549,8 @@ export default function Workspace({
   const [user, setUser] = useState<User | null>(null),
     [data, setData] = useState<Dashboard | null>(null),
     [error, setError] = useState(""),
-    [menu, setMenu] = useState(false);
+    [menu, setMenu] = useState(false),
+    [guest, setGuest] = useState(false);
   const router = useRouter();
   useEffect(() => {
     let active = true;
@@ -528,9 +565,13 @@ export default function Workspace({
       })
       .catch((e) => {
         if (!active) return;
-        if (e.message === "Please sign in.")
-          router.replace("/access?mode=login");
-        else setError(e.message);
+        if (e.message === "Please sign in.") {
+          setGuest(true);
+          if (section !== "overview")
+            router.replace(
+              "/access?mode=login&section=" + encodeURIComponent(section),
+            );
+        } else setError(e.message);
       });
     return () => {
       active = false;
@@ -556,6 +597,9 @@ export default function Workspace({
         </button>
         <small>WORKSPACE</small>
         <nav>
+          <Link href="/ai-practice">
+            <Sparkles size={18} /> AI interview coach
+          </Link>
           {available.map(([key, label, Icon]) => (
             <Link
               key={key}
@@ -574,17 +618,22 @@ export default function Workspace({
             {user?.name || "Workspace"}
             <small>{user?.role.replaceAll("_", " ").toLowerCase()}</small>
           </span>
-          <button
-            title="Sign out"
-            aria-label="Sign out"
-            onClick={async () => {
-              await api("/auth/logout", "POST");
-              clearDrafts();
-              router.replace("/");
-            }}
-          >
-            <LogOut size={17} />
-          </button>
+          {user && (
+            <button
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={async () => {
+                await api("/auth/logout", "POST");
+                clearDrafts();
+                setUser(null);
+                setData(null);
+                setGuest(true);
+                router.replace("/");
+              }}
+            >
+              <LogOut size={17} />
+            </button>
+          )}
         </div>
       </aside>
       <main>
@@ -595,20 +644,37 @@ export default function Workspace({
           <span>
             Workspace <ChevronRight size={13} /> {active?.[1] || "Overview"}
           </span>
-          <UserRound size={17} />
+          {user ? (
+            <UserRound size={17} />
+          ) : (
+            <div className="wsaccess">
+              <Link href="/access?mode=login">Sign in</Link>
+              <Link href="/access?mode=register">Create account</Link>
+            </div>
+          )}
         </header>
         <div className="wsbody">
           <h1>
             {section === "overview" && user
               ? "Welcome back, " + user.name.split(" ")[0]
-              : active?.[1] || "Workspace"}
+              : section === "overview"
+                ? "Practice workspace"
+                : active?.[1] || "Workspace"}
           </h1>
+          {section === "overview" && <PracticeTools />}
           {error && <Info>{error}</Info>}
           {!user ? (
-            <Info>Loading your workspace…</Info>
+            guest ? (
+              <Info>
+                Sign in to save interviews, compare documents, and track your
+                progress.
+              </Info>
+            ) : (
+              <Info>Loading your workspace…</Info>
+            )
           ) : section === "overview" ? (
             data ? (
-              <Overview data={data} user={user} />
+              <Overview data={data} />
             ) : null
           ) : section === "interviews" ? (
             <InterviewStudio initialId={initialId} />

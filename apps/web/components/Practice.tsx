@@ -24,6 +24,7 @@ type Resume = {
   filename: string;
   analysis: {
     provider: string;
+    gemini_tip?: string | null;
     completeness: number;
     formula: string;
     skills: { skill: string; evidence: string }[];
@@ -43,6 +44,7 @@ type Job = {
     score: number | null;
     formula: string;
     semantic_provider: string;
+    gemini_tip?: string | null;
     requirements: {
       skill: string;
       importance: string;
@@ -214,10 +216,10 @@ function Resumes() {
             <span>Choose a PDF or Word document</span>
             <input required type="file" name="file" accept=".pdf,.docx" />
           </label>
-          <label className={css.check}>
-            <input type="checkbox" name="ai_assist" value="true" />
-            Allow OpenAI to analyze the extracted text for this upload
-          </label>
+          <p className={css.meta}>
+            Gemini suggests edits using section checks and skill labels. Your
+            document stays in the workspace.
+          </p>
           <div>
             <button disabled={send.busy}>
               {send.busy ? "Reading document…" : "Analyze resume"}
@@ -269,6 +271,12 @@ function Resumes() {
             </div>
           </div>
           <p className={css.meta}>{analysis.provider}</p>
+          {analysis.gemini_tip && (
+            <div className={css.evidence}>
+              <strong>Gemini coaching</strong>
+              <p>{analysis.gemini_tip}</p>
+            </div>
+          )}
           <h3>Skills and supporting evidence</h3>
           {analysis.skills.length ? (
             <div className={css.tiles}>
@@ -370,7 +378,6 @@ function Jobs() {
                         title: f.get("title"),
                         description: f.get("description"),
                         resume_id: Number(f.get("resume_id")),
-                        semantic: f.has("semantic"),
                       }),
                     });
                 jobs.add(row);
@@ -427,10 +434,9 @@ function Jobs() {
                 placeholder="Paste the role, responsibilities and qualifications here…"
               />
             )}
-            <label className={css.check}>
-              <input type="checkbox" name="semantic" value="true" />
-              Allow OpenAI embeddings for requirement and resume evidence
-            </label>
+            <p className={css.meta}>
+              Gemini suggests a practice task from the matched skills and gaps.
+            </p>
             <div>
               <button disabled={send.busy || !resumes.rows.length}>
                 {send.busy ? "Comparing…" : "Compare requirements"}
@@ -466,6 +472,12 @@ function Jobs() {
             </div>
           </div>
           <p className={css.meta}>{job.analysis.semantic_provider}</p>
+          {job.analysis.gemini_tip && (
+            <div className={css.evidence}>
+              <strong>Gemini coaching</strong>
+              <p>{job.analysis.gemini_tip}</p>
+            </div>
+          )}
           {job.analysis.requirements.map((r) => (
             <div key={r.skill} className={css.evidence}>
               <div className={css.line}>

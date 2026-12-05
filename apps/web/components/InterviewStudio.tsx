@@ -27,6 +27,7 @@ interface Question {
 }
 interface Feedback {
   score: number;
+  gemini_tip?: string | null;
   dimensions: Record<string, number>;
   weights: Record<string, number>;
   confidence: string;
@@ -127,7 +128,6 @@ function Setup() {
         ...data,
         count: Number(data.count),
         duration: Number(data.duration),
-        allow_ai: data.allow_ai === "on",
       });
       router.push(list + "&id=" + s.id);
     } catch (e) {
@@ -194,15 +194,10 @@ function Setup() {
           Document sources use the latest saved analysis. The timer starts when
           you create the session and continues if you leave.
         </p>
-        <label className="iv-consent">
-          <input type="checkbox" name="allow_ai" />
-          <span>
-            Use OpenAI for question variations
-            <small>
-              When configured, OpenAI can rephrase questions using the selected evidence. Each answer is graded against the answer key.
-            </small>
-          </span>
-        </label>
+        <p className="iv-hint">
+          Each answer is graded against the answer key. Gemini adds a coaching
+          note after you submit.
+        </p>
         {error && <p role="alert">{error}</p>}
         <button className="iv-main" disabled={busy}>
           {busy ? "Preparing interview…" : "Start interview"}
@@ -306,6 +301,12 @@ function Review({
           <Notes label="Try next" items={e.suggestions} />
         </div>
       </div>
+      {e.gemini_tip && (
+        <div className="iv-note">
+          <strong>Gemini coaching</strong>
+          <p>{e.gemini_tip}</p>
+        </div>
+      )}
       <strong>Example answer</strong>
       <p>{e.model_answer}</p>
       {speech && (

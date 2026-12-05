@@ -3,14 +3,14 @@ import AccessForm from "../../components/AccessForm";
 export default async function Access({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string }>;
+  searchParams: Promise<{ mode?: string; section?: string }>;
 }) {
-  const { mode } = await searchParams;
+  const { mode, section } = await searchParams;
   return (
     <main className="accesspage">
       <div className="accesscard">
         <Brand />
-        <AccessForm key={mode} mode={mode || "login"} />
+        <AccessForm key={mode} section={section} mode={mode || "login"} />
       </div>
     </main>
   );

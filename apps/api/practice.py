@@ -13,6 +13,7 @@ from resume_nlp import MAX_UPLOAD, analyze_resume, extract_document, match_job
 from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from views import JobView, ResumeView, SubmissionView
+from workspace_coaching import job_tip, resume_tip
 
 router = APIRouter(prefix="", tags=["Practice"])
 
@@ -149,7 +150,8 @@ def upload_resume(
     )
     if previous:
         return serialize(previous)
-    analysis = analyze_resume(text, ai_assist)
+    analysis = analyze_resume(text)
+    analysis["gemini_tip"] = resume_tip(analysis)
     try:
         key = save(data)
     except Exception as exc:
@@ -190,6 +192,7 @@ def resume_report(record_id: int, user: CurrentUser, session: Database):
             *[f"{s['skill']} | {s['evidence']}" for s in a["skills"]],
             "Recommendations",
             *a["suggestions"],
+            *([f"Gemini coaching · {a['gemini_tip']}"] if a.get("gemini_tip") else []),
             "Weak bullet evidence",
             *a["weak_bullets"],
             "Practice questions",
@@ -207,7 +210,8 @@ def create_match(payload, session, user, key=None):
     if len(description) < 8:
         raise HTTPException(422, "Provide a job description with at least eight characters.")
     title = payload.title.strip() or description.splitlines()[0][:100]
-    analysis = match_job(description, record.analysis, payload.semantic)
+    analysis = match_job(description, record.analysis)
+    analysis["gemini_tip"] = job_tip(analysis)
     job = JobMatch(
         user_id=user.id,
         resume_id=record.id,

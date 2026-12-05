@@ -8,7 +8,29 @@ const titles: Record<string, string> = {
   forgot: "Request a reset code",
   reset: "Reset your password",
 };
-export default function AccessForm({ mode }: { mode: string }) {
+export default function AccessForm({
+  mode,
+  section,
+}: {
+  mode: string;
+  section?: string;
+}) {
+  const destination =
+    section &&
+    [
+      "interviews",
+      "resumes",
+      "jobs",
+      "coding",
+      "questions",
+      "roadmap",
+      "profile",
+      "admin",
+      "faculty",
+    ].includes(section)
+      ? section
+      : "";
+  const suffix = destination ? "&section=" + destination : "";
   const kind = Object.hasOwn(titles, mode) ? mode : "login",
     router = useRouter();
   const [error, setError] = useState(""),
@@ -36,7 +58,7 @@ export default function AccessForm({ mode }: { mode: string }) {
           ? "/access?mode=reset"
           : kind === "reset"
             ? "/access?mode=login"
-            : "/workspace",
+            : "/workspace" + (destination ? "?section=" + destination : ""),
       );
       router.refresh();
     } catch (err) {
@@ -94,10 +116,12 @@ export default function AccessForm({ mode }: { mode: string }) {
         </button>
       </form>
       <nav>
-        {kind !== "login" && <Link href="/access?mode=login">Sign in</Link>}
+        {kind !== "login" && (
+          <Link href={"/access?mode=login" + suffix}>Sign in</Link>
+        )}
         {kind === "login" && (
           <>
-            <Link href="/access?mode=register">Create account</Link>
+            <Link href={"/access?mode=register" + suffix}>Create account</Link>
             <Link href="/access?mode=forgot">Forgot password?</Link>
           </>
         )}

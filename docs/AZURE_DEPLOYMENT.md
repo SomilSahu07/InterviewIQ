@@ -18,3 +18,5 @@ The App Service variant runs the Next.js standalone server on port 8000 and Fast
 ## Public AI practice
 
 Set GEMINI_API_KEY on the API host. The homepage links to /ai-practice. Visitors can check multiple-choice answers locally or explicitly request a Gemini hint, explanation, or follow-up quiz. The API accepts a question ID and an option index and builds the provider payload from the public question bank. The manual draft workflow uses the separately stored GitHub secret.
+
+The workspace is served at the site root for guests and signed-in users. The same server-side GEMINI_API_KEY powers automatic coaching on new resume analyses, job comparisons and multiple-choice interview answers. The resume parser, coverage formula and answer key are local. The coaching service receives fixed skill names, coverage labels and section checks. For interviews it uses reviewed bank material or a generic evidence-based coaching prompt. Existing saved analyses remain available.

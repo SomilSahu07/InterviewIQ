@@ -404,3 +404,49 @@
     gap: 9px;
   }
 }
+.wstools {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.wsshortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0.85rem;
+}
+.wsshortcuts .wsbox {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  color: inherit;
+}
+.wsshortcuts .wsbox:hover {
+  border-color: #7768be;
+}
+.wsshortcuts h2 {
+  margin: 0;
+}
+.wsshortcuts p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #57576b;
+  flex: 1;
+}
+.wsshortcuts svg {
+  color: #6253a8;
+}
+.wsaccess {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.85rem;
+}
+.wsaccess a:last-child {
+  background: #473b83;
+  color: white;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.65rem;
+}
