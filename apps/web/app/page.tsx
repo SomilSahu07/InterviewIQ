@@ -6,7 +6,6 @@ import {
   BookOpen,
   Braces,
   Check,
-  ChevronDown,
   FileSearch,
   GitBranch,
   GraduationCap,
@@ -46,7 +45,7 @@ export default function Landing() {
         <nav aria-label="Main navigation">
           <a href="#features">Features</a>
           <a href="#workflow">How it works</a>
-          <Link href="/practice/python-grid">Practice question</Link>
+          <Link href="/ai-practice">AI practice</Link>
         </nav>
         <div>
           <Link href="/access?mode=login" className="signin">
@@ -69,16 +68,13 @@ export default function Landing() {
             <em>prepared.</em>
           </h1>
           <p className="lead">
-            Turn your resume into a practice interview. Find the gaps in your
-            answers and build a plan for your next placement round.
+            Practice Python, SQL, or operating systems. Ask Gemini for a hint, get feedback on your answer, or try a follow-up question.
           </p>
           <div className="herobuttons">
-            <Link href="/access?mode=register" className="indigobtn">
-              Start practicing <ArrowRight size={18} />
+            <Link href="/ai-practice" className="indigobtn">
+              Try the AI interview coach <ArrowRight size={18} />
             </Link>
-            <a href="#workflow">
-              See how it works <ChevronDown size={15} />
-            </a>
+            <Link href="/ai-practice?tool=hint">Get an AI hint <ArrowRight size={15} /></Link>
           </div>
         </div>
         <div className="studio">

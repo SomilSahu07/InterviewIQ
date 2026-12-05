@@ -15,8 +15,6 @@ The App Service variant runs the Next.js standalone server on port 8000 and Fast
 5. For initial setup only, set IQ_BOOTSTRAP_PASSWORD to the password for the database administrator named iqowner. Set the startup command to `bash /home/site/wwwroot/start.sh`. The script creates the database and limited application login, enables vector, then applies migrations. Remove IQ_BOOTSTRAP_PASSWORD once setup succeeds. Check /api/v1/ready again after the restart.
 6. Register a temporary student account and verify a resume upload, interview, and report download. Delete the test account afterward. Export any data you need before the trial expires.
 
-## Gemini practice demo
+## Public AI practice
 
-The public exercise at `/practice/python-grid` includes the reviewed question, reference answer and criteria. The feedback endpoint requires a signed-in account, an invitation bound to its email, and confirmation that the tester is an adult in India and is submitting only fictional practice material. Eligibility is self-declared. Only the standalone exercise and submitted answer go to Gemini. The application returns the local self-review when Gemini is unavailable.
-
-Set GEMINI_API_KEY and a random GEMINI_INVITE_SECRET in the API host's environment. The repository secret of the same API key name is used separately by the manual draft workflow. To issue an invitation, run `python scripts/gemini_invite.py .data/tester-invitation.txt` from the operator machine. Enter the invited email and signing secret when prompted. Share the output file privately with that tester. Rotating the signing secret invalidates all prior invitations.
+Set GEMINI_API_KEY on the API host. The homepage links to /ai-practice, where guests can request hints, feedback, or follow-up questions for Python, SQL, and operating systems. Live requests require confirmation of adult eligibility in India and consent. Reviewed exercises and reference answers are publicly readable. The manual draft workflow uses the separately stored GitHub secret.
