@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 import analytics
 import auth
+import gemini_practice
 import institution
 import interviews
 import practice
@@ -44,7 +45,7 @@ app = FastAPI(
     lifespan=lifespan,
     telemetry={"logs": False, "tracing": False, "metrics": False},
 )
-for module in (auth, analytics, institution, practice, interviews):
+for module in (auth, analytics, institution, practice, interviews, gemini_practice):
     app.include_router(module.router, prefix="/api/v1")
     app.include_router(module.router, prefix="/api", include_in_schema=False)
 

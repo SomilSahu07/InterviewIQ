@@ -46,7 +46,7 @@ export default function Landing() {
         <nav aria-label="Main navigation">
           <a href="#features">Features</a>
           <a href="#workflow">How it works</a>
-          <a href="#faq">FAQ</a>
+          <Link href="/practice/python-grid">Practice question</Link>
         </nav>
         <div>
           <Link href="/access?mode=login" className="signin">

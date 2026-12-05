@@ -222,3 +222,45 @@ def test_postgresql_hybrid_retrieval(platform, monkeypatch):
         ranked, method = retrieval.rank_questions(s, rows[0].concepts[0], rows)
         assert "pgvector" in method and ranked[0] == rows[0].id
         s.rollback()
+
+
+def test_gemini_practice_invitation_consent_and_fallback(platform, monkeypatch):
+    import gemini_practice as practice
+    import httpx
+
+    client, _, _ = platform
+    path = "/api/v1/practice/python-grid"
+    assert client.get(path).json()["criteria"]
+    body = dict(
+        answer="All rows share one list.", invitation="wrong", adult_in_india=True, consent=True
+    )
+    assert client.post(path + "/feedback", json=body).status_code == 401
+    user = signup(client, "Invited")
+    monkeypatch.setenv("GEMINI_INVITE_SECRET", "test-signing-secret")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-placeholder")
+    assert client.post(path + "/feedback", json=body).status_code == 403
+    body["invitation"] = practice.invite_for(user["email"], "test-signing-secret")
+    for field in ("adult_in_india", "consent"):
+        assert client.post(path + "/feedback", json={**body, field: False}).status_code == 403
+
+    def provider(url, *, headers, json, timeout):
+        payload = str(json)
+        assert body["answer"] in payload and user["email"] not in payload
+        assert body["invitation"] not in payload
+        return httpx.Response(
+            200,
+            request=httpx.Request("POST", url),
+            json={
+                "candidates": [
+                    {
+                        "finishReason": "STOP",
+                        "content": {"parts": [{"text": "Explain why each row changes."}]},
+                    }
+                ]
+            },
+        )
+
+    monkeypatch.setattr(practice.httpx, "post", provider)
+    assert client.post(path + "/feedback", json=body).json()["provider"] == "Google Gemini"
+    monkeypatch.delenv("GEMINI_API_KEY")
+    assert client.post(path + "/feedback", json=body).json()["provider"] == "Local self-review"

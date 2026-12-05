@@ -1,0 +1,9 @@
+.page{max-width:48rem;margin:0 auto;padding:2rem 1.3rem 5rem;color:#1b2034;line-height:1.65}
+.page nav{display:flex;justify-content:space-between;margin-bottom:3rem}.page a,.topic{color:#514098}
+.page h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:.6rem 0 1.4rem}.topic{font-weight:650}
+.page pre{background:#20213a;color:#f7f4ff;border-radius:12px;padding:1rem 1.3rem;overflow:auto;margin:1.2rem 0}
+.page details{border-bottom:1px solid #dad7e6;padding:1rem 0}.page summary{cursor:pointer;font-weight:650}
+.page form,.page label{display:grid;gap:.4rem}.page form{gap:1rem;margin-top:1rem}.page label:has(input[type=checkbox]){display:block}
+.page input[type=password],.page textarea{padding:.65rem;border:1px solid #807991;border-radius:6px;width:100%;font:inherit}
+.page button{justify-self:start;background:#503d90;color:white;border-radius:8px;border:0;padding:.7rem 1rem;cursor:pointer}.page button:disabled{opacity:.6}
+.feedback{white-space:pre-wrap}.page ul{padding-left:1.4rem;list-style:disc}
