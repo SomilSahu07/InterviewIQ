@@ -45,6 +45,7 @@ def quiz_item(q):
     return {
         "id": str(q["id"]),
         "topic": q["category"],
+        "hint": "Think about " + ", ".join(q.get("concepts", ["how list repetition handles references"])) + ".",
         "difficulty": q["difficulty"],
         "prompt": q["prompt"],
         "code": q.get("code", ""),
@@ -84,11 +85,7 @@ def feedback(body: Submission, request: Request, session: Session = Depends(db))
     if body.action == "feedback" and body.choice is None:
         raise HTTPException(422, "Choose an answer first.")
     selected = exercise["choices"][body.choice] if body.choice is not None else ""
-    hint = (
-        "Think about "
-        + ", ".join(q.get("concepts", ["how list repetition handles references"]))
-        + "."
-    )
+    hint = exercise["hint"]
     fallback = {
         "provider": "Practice guide",
         "feedback": hint if body.action == "hint" else exercise["explanation"],
@@ -152,7 +149,7 @@ def feedback(body: Submission, request: Request, session: Session = Depends(db))
                     ),
                 },
             },
-            timeout=65,
+            timeout=12,
         )
         response.raise_for_status()
         candidate = response.json()["candidates"][0]

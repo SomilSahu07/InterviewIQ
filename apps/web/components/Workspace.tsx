@@ -1,4 +1,5 @@
 "use client";
+import PasswordField from "./PasswordField";
 import ChoiceQuestion from "./ChoiceQuestion";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
@@ -497,25 +498,19 @@ function Profile({ user, update }: { user: User; update: (u: User) => void }) {
       </Box>
       <Box title="Account security" icon={<ShieldCheck />}>
         <form className="wsform" onSubmit={(e) => handle(e, "password")}>
-          <label>
-            Current password
-            <input
-              type="password"
-              autoComplete="current-password"
-              name="current_password"
-              required
-            />
-          </label>
-          <label>
-            New password
-            <input
-              type="password"
-              minLength={10}
-              autoComplete="new-password"
-              name="password"
-              required
-            />
-          </label>
+          <PasswordField
+            label="Current password"
+            autoComplete="current-password"
+            name="current_password"
+            required
+          />
+          <PasswordField
+            label="New password"
+            minLength={10}
+            autoComplete="new-password"
+            name="password"
+            required
+          />
           <button>Change password</button>
         </form>
         <button className="dangerlink" onClick={() => setConfirm(!confirm)}>
@@ -527,10 +522,7 @@ function Profile({ user, update }: { user: User; update: (u: User) => void }) {
               This permanently deletes your private practice records and
               uploaded files.
             </p>
-            <label>
-              Confirm password
-              <input type="password" name="password" required />
-            </label>
+            <PasswordField label="Confirm password" name="password" required />
             <button>Permanently delete account</button>
           </form>
         )}
@@ -662,8 +654,17 @@ export default function Workspace({
                 : active?.[1] || "Workspace"}
           </h1>
           {section === "overview" && <PracticeTools />}
-          {error && <Info>{error}</Info>}
-          {!user ? (
+          {error && (
+            <div role="alert">
+              <Info>{error}</Info>
+              {!user && (
+                <button type="button" onClick={() => window.location.reload()}>
+                  Retry connection
+                </button>
+              )}
+            </div>
+          )}
+          {!user && error ? null : !user ? (
             guest ? (
               <Info>
                 Sign in to save interviews, compare documents, and track your

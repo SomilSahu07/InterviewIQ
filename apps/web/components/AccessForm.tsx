@@ -1,4 +1,5 @@
 "use client";
+import PasswordField from "./PasswordField";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -89,19 +90,16 @@ export default function AccessForm({
           </label>
         )}
         {kind !== "forgot" && (
-          <label>
-            {kind === "reset" ? "New password" : "Password"}
-            <input
-              name="password"
-              type="password"
-              autoComplete={
-                kind === "login" ? "current-password" : "new-password"
-              }
-              minLength={kind === "login" ? 1 : 10}
-              maxLength={256}
-              required
-            />
-          </label>
+          <PasswordField
+            label={kind === "reset" ? "New password" : "Password"}
+            name="password"
+            autoComplete={
+              kind === "login" ? "current-password" : "new-password"
+            }
+            minLength={kind === "login" ? 1 : 10}
+            maxLength={256}
+            required
+          />
         )}
         {error && <p role="alert">{error}</p>}
         <button className="indigobtn" disabled={busy}>

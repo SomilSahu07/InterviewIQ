@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ChoiceQuestion from "../../components/ChoiceQuestion";
 import styles from "../practice/python-grid/practice.module.css";
 
 type Question = {
   id: string;
   topic: string;
+  hint?: string;
   difficulty: string;
   prompt: string;
   code: string;
@@ -42,7 +43,15 @@ export default function Coach() {
   const questions = bank.filter((q) => q.topic === topic),
     q = questions[index],
     score = questions.filter((item) => picks[item.id] === item.correct).length;
+  const pending = useRef<AbortController | null>(null);
+  const cache = useRef(new Map<string, Reply>());
+  useEffect(() => () => pending.current?.abort(), []);
+  function cancel() {
+    pending.current?.abort();
+    setBusy(false);
+  }
   const reset = () => {
+    cancel();
     setRound((r) => r + 1);
     setIndex(0);
     setPicks({});
@@ -50,12 +59,29 @@ export default function Coach() {
     setError("");
   };
   async function ask(action: "hint" | "feedback" | "followup") {
-    setBusy(true);
+    cancel();
     setError("");
-    setReply(undefined);
+    const key = JSON.stringify([q.id, action, picks[q.id]]);
+    const saved = cache.current.get(key);
+    if (saved) {
+      setReply(saved);
+      return;
+    }
+    const local: Reply = {
+      provider: "Practice guide",
+      feedback:
+        action === "hint"
+          ? q.hint || "Trace the question one step at a time."
+          : q.explanation,
+    };
+    setReply(local);
+    const ctrl = new AbortController();
+    pending.current = ctrl;
+    setBusy(true);
     try {
       const r = await fetch(endpoint + "/feedback", {
         method: "POST",
+        signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(15000)]),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question_id: q.id,
@@ -66,11 +92,17 @@ export default function Coach() {
       const d = await r.json();
       if (!r.ok)
         throw Error(typeof d.detail === "string" ? d.detail : "Please retry.");
+      if (ctrl.signal.aborted) return;
+      if (d.provider === "Google Gemini" && action !== "followup")
+        cache.current.set(key, d);
       setReply(d);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Please retry.");
+    } catch {
+      if (!ctrl.signal.aborted)
+        setError(
+          "Gemini is unavailable. You can keep practising with the guide or try again.",
+        );
     } finally {
-      setBusy(false);
+      if (!ctrl.signal.aborted) setBusy(false);
     }
   }
   return (
@@ -85,7 +117,6 @@ export default function Coach() {
           Practice topic
           <select
             value={topic}
-            disabled={busy}
             onChange={(e) => {
               setTopic(e.target.value);
               reset();
@@ -115,6 +146,7 @@ export default function Coach() {
             correct={q.correct}
             explanation={q.explanation}
             onGrade={(i) => {
+              cancel();
               setPicks((prev) => ({ ...prev, [q.id]: i }));
               setReply(undefined);
             }}
@@ -138,7 +170,11 @@ export default function Coach() {
           <small>
             Gemini tools use the practice question and selected option.
           </small>
-          {busy && <p role="status">Asking Gemini…</p>}
+          {busy && (
+            <p role="status">
+              Gemini is preparing a response. You can keep practising.
+            </p>
+          )}
           {reply && (
             <section aria-live="polite">
               <strong>{reply.provider}</strong>
@@ -162,14 +198,12 @@ export default function Coach() {
                   <h2>
                     Round complete · {score}/{questions.length}
                   </h2>
-                  <button disabled={busy} onClick={reset}>
-                    Play again
-                  </button>
+                  <button onClick={reset}>Play again</button>
                 </>
               ) : (
                 <button
-                  disabled={busy}
                   onClick={() => {
+                    cancel();
                     setIndex(index + 1);
                     setReply(undefined);
                     setError("");
